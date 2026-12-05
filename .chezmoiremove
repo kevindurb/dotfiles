@@ -1,3 +1,6 @@
 # Replaced by the declarative package list in .chezmoidata/packages.yaml.
 .config/homebrew/Brewfile
 Development/Brewfile
+
+# Replaced by IdentityAgent in ~/.ssh/config.
+.config/fish/conf.d/bw-ssh-agent.fish
