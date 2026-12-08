@@ -23,6 +23,7 @@ set -gx CLICOLOR               1
 set -gx EDITOR                 nvim
 set -gx VISUAL                 nvim
 set -gx FZF_DEFAULT_COMMAND    'rg --files'
+set -gx FZF_DEFAULT_OPTS       '--color=fg:#a9b1d6,bg:-1,hl:#7dcfff,fg+:#c0caf5,bg+:#414868,hl+:#7dcfff,border:#7aa2f7,info:#787c99,prompt:#7aa2f7,pointer:#bb9af7,marker:#73daca,spinner:#bb9af7,header:#e0af68,gutter:-1,scrollbar:#414868,separator:#414868'
 set -gx LESS                   '-SRXF'
 set -gx ASPNETCORE_ENVIRONMENT Development
 set -gx FX_THEME               1
