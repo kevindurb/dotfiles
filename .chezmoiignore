@@ -3,3 +3,6 @@ ci
 {{ if ne .chezmoi.os "darwin" }}
 .macos
 {{ end }}
+{{ if not (and .work (eq .chezmoi.os "darwin")) }}
+.local/bin/firefox-work
+{{ end }}

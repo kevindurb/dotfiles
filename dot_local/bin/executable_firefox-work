@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+
+profile_name=Work
+firefox_home="$HOME/Library/Application Support/Firefox"
+
+# New-style profiles are stored in the active profile group's database, not profiles.ini.
+store_id=$(sed -n 's/^StoreID=//p' "$firefox_home/profiles.ini" | head -n 1)
+profile_path=$(sqlite3 -readonly "$firefox_home/Profile Groups/$store_id.sqlite" \
+  "SELECT path FROM Profiles WHERE name = '$profile_name' LIMIT 1;")
+
+if [ -z "$profile_path" ]; then
+  echo "firefox-work: no Firefox profile named '$profile_name'" >&2
+  exit 1
+fi
+
+exec "$HOME/Applications/Firefox.app/Contents/MacOS/firefox" \
+  --profile "$firefox_home/$profile_path" "$@" >/dev/null 2>&1 &

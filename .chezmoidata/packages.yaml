@@ -135,7 +135,6 @@ packages:
   darwin:
     brew:
       - 'atlassian/homebrew-acli/acli'
-      - 'aws-vault'
       - 'awscli'
       - 'docker-compose'
       - 'docker-credential-helper'
