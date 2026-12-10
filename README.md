@@ -40,35 +40,17 @@ auto-commit/push. In the `dev-agents` image it also connects per-workspace agent
 state and initializes OpenCode, Claude Code, and Pi without copying host
 credentials or sessions.
 
-Configure the local rootless Podman provider:
+`run_onchange_after_configure-devpod.sh.tmpl` sets the DevPod dotfiles options
+and declares three providers; edit the script rather than `~/.devpod/config.yaml`,
+which DevPod rewrites itself:
 
-```sh
-devpod provider add docker
-devpod provider set-options docker -o DOCKER_PATH=/usr/bin/podman
-devpod context set-options \
-  -o DOTFILES_URL=ssh://git@forgejo-ssh.beaver-cloud.ts.net/kevindurb/dotfiles.git \
-  -o DOTFILES_SCRIPT=script/setup
-```
-
-Configure the homelab provider with RWO workspace volumes and no cluster role.
-Images are public, so pull secrets are disabled; this also avoids the host's
-root-only `/run/containers` auth path during workspace setup. Workspaces must
-reference a prebuilt image: DevPod does not build devcontainers inside
-Kubernetes.
-
-```sh
-devpod provider add kubernetes
-devpod provider set-options kubernetes \
-  -o KUBERNETES_CONTEXT=borg-cluster.beaver-cloud.ts.net \
-  -o KUBERNETES_NAMESPACE=devpod \
-  -o STORAGE_CLASS=zfs-local \
-  -o PVC_ACCESS_MODE=RWO \
-  -o DISK_SIZE=20Gi \
-  -o CREATE_NAMESPACE=true \
-  -o WORKSPACE_VOLUME_MOUNT=/workspaces \
-  -o KUBERNETES_PULL_SECRETS_ENABLED=false \
-  -o RESOURCES=requests.cpu=500m,requests.memory=1Gi,limits.cpu=4,limits.memory=8Gi
-```
+- `docker`: local rootless Podman (the default).
+- `dev`: Podman on the `dev` host over SSH via Tailscale (skipped on `dev`).
+- `borg`: the homelab Kubernetes cluster over Tailscale, with RWO workspace
+  volumes and no cluster role. Images are public, so pull secrets are disabled;
+  this also avoids the host's root-only `/run/containers` auth path during
+  workspace setup. Workspaces must reference a prebuilt image: DevPod does not
+  build devcontainers inside Kubernetes.
 
 `WORKSPACE_VOLUME_MOUNT=/workspaces` keeps agent state beside the repository.
 The named `agent-state-${devcontainerId}` volume becomes a dedicated Podman
@@ -79,7 +61,7 @@ recreation but not deletion.
 Create workspaces from Git URLs and connect with SSH:
 
 ```sh
-devpod up <repository> --provider docker --id <project>-local --ide none
+devpod up <repository> --provider docker|dev|borg --id <project>-local --ide none
 devpod ssh <project>-local
 ```
 

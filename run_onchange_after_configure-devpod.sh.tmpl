@@ -1,0 +1,40 @@
+{{- if and (not (get . "container" | default false)) (lookPath "devpod") -}}
+#!/usr/bin/env bash
+# DevPod rewrites ~/.devpod/config.yaml itself, so providers are declared here instead of managing that file.
+
+set -eu
+
+provider() {
+    local name=$1 source=$2
+    shift 2
+    if devpod provider options "${name}" >/dev/null 2>&1; then
+        devpod provider set-options "${name}" "$@"
+    else
+        devpod provider add "${source}" --name "${name}" "$@"
+    fi
+}
+
+devpod context set-options \
+    -o DOTFILES_URL=ssh://git@forgejo-ssh.beaver-cloud.ts.net/kevindurb/dotfiles.git \
+    -o DOTFILES_SCRIPT=script/setup
+
+{{ if ne .chezmoi.hostname "dev" -}}
+provider dev ssh \
+    -o HOST=kevindurb@dev \
+    -o DOCKER_PATH=podman
+{{- end }}
+
+provider borg kubernetes \
+    -o KUBERNETES_CONTEXT=borg-cluster.beaver-cloud.ts.net \
+    -o KUBERNETES_NAMESPACE=devpod \
+    -o STORAGE_CLASS=zfs-local \
+    -o PVC_ACCESS_MODE=RWO \
+    -o DISK_SIZE=20Gi \
+    -o CREATE_NAMESPACE=true \
+    -o WORKSPACE_VOLUME_MOUNT=/workspaces \
+    -o KUBERNETES_PULL_SECRETS_ENABLED=false \
+    -o RESOURCES=requests.cpu=500m,requests.memory=1Gi,limits.cpu=4,limits.memory=8Gi
+
+# Added last so a fresh install makes it the default provider.
+provider docker docker -o DOCKER_PATH=podman
+{{ end -}}
