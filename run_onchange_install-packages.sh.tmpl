@@ -5,13 +5,23 @@ exit 0
 {{- else -}}
 {{- $os := .chezmoi.os -}}
 {{- if or (eq $os "darwin") (eq $os "linux") -}}
-{{- $common := index .packages "common" | default dict -}}
-{{- $osPkgs := index .packages $os | default dict -}}
-{{- $brew := concat (index $common "brew" | default (list)) (index $osPkgs "brew" | default (list)) -}}
-{{- $cask := concat (index $common "cask" | default (list)) (index $osPkgs "cask" | default (list)) -}}
-{{- $npm := concat (index $common "npm" | default (list)) (index $osPkgs "npm" | default (list)) -}}
-{{- $uv := concat (index $common "uv" | default (list)) (index $osPkgs "uv" | default (list)) -}}
-{{- $flatpak := index $osPkgs "flatpak" | default (list) -}}
+{{- $scopes := list "all" (ternary "work" "personal" .work) -}}
+{{- $brew := list -}}
+{{- $cask := list -}}
+{{- $npm := list -}}
+{{- $uv := list -}}
+{{- $flatpak := list -}}
+{{- range $scope := $scopes -}}
+{{-   $scopePkgs := index $.packages $scope | default dict -}}
+{{-   range $group := list "common" $os -}}
+{{-     $pkgs := index $scopePkgs $group | default dict -}}
+{{-     $brew = concat $brew (index $pkgs "brew" | default (list)) -}}
+{{-     $cask = concat $cask (index $pkgs "cask" | default (list)) -}}
+{{-     $npm = concat $npm (index $pkgs "npm" | default (list)) -}}
+{{-     $uv = concat $uv (index $pkgs "uv" | default (list)) -}}
+{{-     $flatpak = concat $flatpak (index $pkgs "flatpak" | default (list)) -}}
+{{-   end -}}
+{{- end -}}
 #!/usr/bin/env bash
 #
 # Install the packages declared in .chezmoidata/packages.yaml.
