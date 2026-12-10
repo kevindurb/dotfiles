@@ -15,7 +15,7 @@ provider() {
 }
 
 devpod context set-options \
-    -o DOTFILES_URL=ssh://git@forgejo-ssh.beaver-cloud.ts.net/kevindurb/dotfiles.git \
+    -o DOTFILES_URL=https://github.com/kevindurb/dotfiles.git \
     -o DOTFILES_SCRIPT=script/setup
 
 {{ if ne .chezmoi.hostname "dev" -}}
