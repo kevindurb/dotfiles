@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+# Connect agent state to storage owned by this DevPod workspace.
+set -euo pipefail
+
+SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+export AGENT_STATE_HOME="${AGENT_STATE_HOME:-/workspaces/.agent-state}"
+if [[ ! -d "${AGENT_STATE_HOME}" || ! -w "${AGENT_STATE_HOME}" ]]; then
+  if ! command -v sudo >/dev/null 2>&1; then
+    echo "${AGENT_STATE_HOME} is not writable and sudo is unavailable" >&2
+    exit 1
+  fi
+  sudo mkdir -p "${AGENT_STATE_HOME}"
+  sudo chown "$(id -u):$(id -g)" "${AGENT_STATE_HOME}"
+fi
+mkdir -p "${AGENT_STATE_HOME}"
+chmod 700 "${AGENT_STATE_HOME}"
+
+if [[ "${1:-}" == "--configure" ]]; then
+  mkdir -p "${AGENT_STATE_HOME}/claude" "${AGENT_STATE_HOME}/pi"
+  chmod 700 "${AGENT_STATE_HOME}/claude" "${AGENT_STATE_HOME}/pi"
+
+  chezmoi --source "${SOURCE_DIR}" execute-template \
+    < "${SOURCE_DIR}/dot_claude/settings.json.tmpl" \
+    > "${AGENT_STATE_HOME}/claude/settings.json"
+  install -m 0644 "${SOURCE_DIR}/dot_pi/agent/AGENTS.md" "${AGENT_STATE_HOME}/pi/AGENTS.md"
+  install -m 0644 "${SOURCE_DIR}/dot_pi/agent/models.json" "${AGENT_STATE_HOME}/pi/models.json"
+  install -m 0644 "${SOURCE_DIR}/dot_pi/agent/settings.json" "${AGENT_STATE_HOME}/pi/settings.json"
+  exit 0
+fi
+
+link_state_dir() {
+  local link="$1"
+  local target="$2"
+
+  mkdir -p "$(dirname -- "${link}")" "${target}"
+  chmod 700 "${target}"
+
+  if [[ -L "${link}" ]]; then
+    if [[ "$(readlink -f "${link}")" != "$(readlink -f "${target}")" ]]; then
+      echo "${link} points somewhere other than ${target}" >&2
+      return 1
+    fi
+    return 0
+  fi
+
+  if [[ -e "${link}" && ! -d "${link}" ]]; then
+    echo "${link} exists and is not a directory; refusing to replace it" >&2
+    return 1
+  fi
+
+  if [[ -d "${link}" ]]; then
+    if [[ -n "$(ls -A "${link}")" ]]; then
+      echo "${link} is non-empty; move it aside before enabling persistent agent state" >&2
+      return 1
+    fi
+    rmdir "${link}"
+  fi
+
+  ln -s "${target}" "${link}"
+}
+
+link_state_dir "${HOME}/.local/share/opencode" "${AGENT_STATE_HOME}/opencode-data"
+mkdir -p "${HOME}/.config/opencode" "${AGENT_STATE_HOME}/opencode-config"
+chmod 700 "${AGENT_STATE_HOME}/opencode-config"
+
+SERVICE_LINK="${HOME}/.config/opencode/service.json"
+SERVICE_TARGET="${AGENT_STATE_HOME}/opencode-config/service.json"
+if [[ -L "${SERVICE_LINK}" && "$(readlink "${SERVICE_LINK}")" != "${SERVICE_TARGET}" ]]; then
+  echo "${SERVICE_LINK} points somewhere other than ${SERVICE_TARGET}" >&2
+  exit 1
+fi
+if [[ -e "${SERVICE_LINK}" && ! -L "${SERVICE_LINK}" ]]; then
+  if [[ -e "${SERVICE_TARGET}" ]]; then
+    echo "refusing to replace existing state in ${SERVICE_TARGET}" >&2
+    exit 1
+  fi
+  mv "${SERVICE_LINK}" "${SERVICE_TARGET}"
+fi
+if [[ ! -L "${SERVICE_LINK}" ]]; then
+  ln -s "${SERVICE_TARGET}" "${SERVICE_LINK}"
+fi
+
+printf 'Agent state: %s\n' "${AGENT_STATE_HOME}"
+printf '%s\n' 'Herdr hooks and plugins remain host-only in this workspace profile.'

@@ -1,7 +1,14 @@
-{{- $work := promptBoolOnce . "work" "Is this a work machine" -}}
+{{- $container := get . "container" | default (eq (env "CHEZMOI_CONTAINER") "1") -}}
+{{- $work := get . "work" | default false -}}
+{{- if not $container -}}
+{{-   $work = promptBoolOnce . "work" "Is this a work machine" -}}
+{{- end -}}
+{{- $agents := get . "agents" | default (or (not $container) (eq (env "CHEZMOI_AGENTS") "1")) -}}
 [data]
 work = {{ $work }}
+container = {{ $container }}
+agents = {{ $agents }}
 
 [git]
-autoCommit = true
-autoPush = true
+autoCommit = {{ not $container }}
+autoPush = {{ not $container }}

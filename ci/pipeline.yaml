@@ -48,15 +48,15 @@ spec:
               readOnlyRootFilesystem: true
               allowPrivilegeEscalation: false
               capabilities:
-                drop: ["ALL"]
+                drop: ['ALL']
             env:
               # git refuses the root-owned emptyDir workspace without this; the pod is ephemeral.
               - name: GIT_CONFIG_COUNT
-                value: "1"
+                value: '1'
               - name: GIT_CONFIG_KEY_0
                 value: safe.directory
               - name: GIT_CONFIG_VALUE_0
-                value: "*"
+                value: '*'
             script: |
               #!/bin/sh
               set -eu
@@ -77,7 +77,7 @@ spec:
               readOnlyRootFilesystem: true
               allowPrivilegeEscalation: false
               capabilities:
-                drop: ["ALL"]
+                drop: ['ALL']
             script: |
               #!/bin/sh
               set -eu
@@ -100,13 +100,15 @@ spec:
               readOnlyRootFilesystem: true
               allowPrivilegeEscalation: false
               capabilities:
-                drop: ["ALL"]
+                drop: ['ALL']
             env:
               - name: HOME
                 value: $(workspaces.tools.path)
               # Tekton does not expand shell variables in env values; this is literal.
               - name: PATH
                 value: $(workspaces.tools.path):/usr/local/bin:/usr/local/sbin:/usr/bin:/bin
+              - name: TMPDIR
+                value: $(workspaces.tools.path)/tmp
             script: |
               #!/bin/sh
               set -eu
@@ -125,6 +127,13 @@ spec:
                 echo "-- $f"
                 shellcheck -s bash "$f"
               done
+              echo "== container profiles"
+              "$SRC/script/check-container"
+              echo "== shellcheck DevPod scripts"
+              shellcheck -s bash \
+                "$SRC/script/setup" \
+                "$SRC/script/setup-agents" \
+                "$SRC/script/check-container"
               echo "dotfiles-check: OK"
       params:
         - name: repo

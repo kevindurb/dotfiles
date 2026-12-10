@@ -1,0 +1,20 @@
+{{- $container := get . "container" | default false -}}
+{
+  "model": "opusplan",
+  "theme": "dark",
+  "agentPushNotifEnabled": true,
+  "hooks": {{ if $container }}{}{{ else }}{
+    "SessionStart": [
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash '{{ .chezmoi.homeDir }}/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }{{ end }}
+}

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# DevPod entrypoint: apply configuration without turning the workspace into a host.
+set -euo pipefail
+
+SOURCE_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+export CHEZMOI_CONTAINER=1
+export XDG_CONFIG_HOME="${HOME}/.config"
+export XDG_DATA_HOME="${HOME}/.local/share"
+export XDG_STATE_HOME="${HOME}/.local/state"
+export XDG_CACHE_HOME="${HOME}/.cache"
+
+if [[ "${DEV_AGENT_IMAGE:-0}" == "1" ]]; then
+  export CHEZMOI_AGENTS=1
+  # Agent state is per workspace and is linked before Chezmoi writes configuration.
+  "${SOURCE_DIR}/script/setup-agents"
+else
+  export CHEZMOI_AGENTS=0
+fi
+
+chezmoi init --source "${SOURCE_DIR}"
+chezmoi --source "${SOURCE_DIR}" apply
+
+if [[ "${CHEZMOI_AGENTS}" == "1" ]]; then
+  "${SOURCE_DIR}/script/setup-agents" --configure
+fi
+
+if command -v fish >/dev/null 2>&1 && fish -c 'command -q fisher' >/dev/null 2>&1; then
+  fish -c 'fisher install'
+fi
+
+if command -v nvim >/dev/null 2>&1; then
+  NVIM_BOOTSTRAP=1 nvim --headless '+qa'
+  nvim --headless '+lua assert(#vim.pack.get() > 0, "Neovim plugins were not installed")' '+qa'
+fi

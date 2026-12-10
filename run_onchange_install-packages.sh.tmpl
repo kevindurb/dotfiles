@@ -1,3 +1,8 @@
+{{- if get . "container" | default false -}}
+#!/usr/bin/env bash
+# Container images own their packages; workspace setup only applies configuration.
+exit 0
+{{- else -}}
 {{- $os := .chezmoi.os -}}
 {{- if or (eq $os "darwin") (eq $os "linux") -}}
 {{- $common := index .packages "common" | default dict -}}
@@ -58,4 +63,5 @@ else
     echo "flatpak not found, skipping Flatpak packages" >&2
 fi
 {{ end }}
+{{- end -}}
 {{- end -}}

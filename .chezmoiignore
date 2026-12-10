@@ -1,8 +1,25 @@
+{{- $work := get . "work" | default false -}}
+{{- $container := get . "container" | default false -}}
+{{- $agents := get . "agents" | default (not $container) -}}
 README.md
 ci
+script
 {{ if ne .chezmoi.os "darwin" }}
 .macos
 {{ end }}
-{{ if not (and .work (eq .chezmoi.os "darwin")) }}
+{{ if not (and $work (eq .chezmoi.os "darwin")) }}
 .local/bin/firefox-work
+{{ end }}
+{{ if $container }}
+.wezterm.lua
+.claude
+.pi
+{{ end }}
+{{ if not $agents }}
+.config/opencode
+.pi
+.claude
+{{ end }}
+{{ if not (and $container $agents) }}
+.config/fish/conf.d/devpod-agents.fish
 {{ end }}

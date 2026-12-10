@@ -173,6 +173,7 @@ packages:
 
   linux:
     cask:
+      - 'devpod'
       - 'font-fira-code-nerd-font'
       - 'rustdesk'
     flatpak:

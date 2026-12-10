@@ -1,7 +1,9 @@
+{{- $container := get . "container" | default false -}}
 {
   "$schema": "https://opencode.ai/config.json",
   "model": "aperture-openai-compatible/inkling-2-small",
   "lsp": true,
+  "update": {{ if $container }}"disable"{{ else }}"notify"{{ end }},
   "providers": {
     "aperture-openai-compatible": {
       "name": "Aperture",

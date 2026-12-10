@@ -1,3 +1,11 @@
+if vim.env.NVIM_BOOTSTRAP == '1' then
+  local add = vim.pack.add
+  vim.pack.add = function(specs, opts)
+    opts = vim.tbl_extend('force', opts or {}, { confirm = false })
+    return add(specs, opts)
+  end
+end
+
 local function pack_names()
   return vim
     .iter(vim.pack.get())

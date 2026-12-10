@@ -19,6 +19,16 @@ TTL="${APERTURE_MODELS_TTL:-21600}"
 fallback() {
 	cat <<'JSON'
 {
+  "inkling-2-small": {
+    "name": "Inkling 2 Small",
+    "capabilities": {
+      "tools": true
+    },
+    "limit": {
+      "context": 1048576,
+      "output": 262144
+    }
+  },
   "deepseek-v4.1-flash": {
     "name": "DeepSeek V4.1 Flash",
     "capabilities": {

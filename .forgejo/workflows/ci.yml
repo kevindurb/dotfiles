@@ -66,5 +66,20 @@ jobs:
             shellcheck -s bash "$f"
           done
 
+      - name: Container profiles
+        run: |
+          set -euo pipefail
+          export PATH="/tmp/dotfiles-ci-tools:$PATH"
+          "$GITHUB_WORKSPACE/script/check-container"
+
+      - name: Shellcheck DevPod scripts
+        run: |
+          set -euo pipefail
+          export PATH="/tmp/dotfiles-ci-tools:$PATH"
+          shellcheck -s bash \
+            "$GITHUB_WORKSPACE/script/setup" \
+            "$GITHUB_WORKSPACE/script/setup-agents" \
+            "$GITHUB_WORKSPACE/script/check-container"
+
       - name: OK
         run: echo "dotfiles-check OK"
