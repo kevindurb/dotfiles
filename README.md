@@ -65,6 +65,12 @@ devpod up <repository> --provider docker|dev|borg --id <project>-local --ide non
 devpod ssh <project>-local
 ```
 
+DevPod forwards whichever agent `SSH_AUTH_SOCK` names, so the fish, zsh and
+bash configs point it at the Bitwarden agent outside SSH sessions. Keep every
+SSH key in Bitwarden: the `work` and `github.com` hosts select keys by the
+public key files in `~/.ssh`, which works on the host and in workspaces alike.
+Run `devpod` from a shell so it sees that agent.
+
 Run Neovim and agent TUIs inside tmux in the workspace. For OpenCode's web/app
 UI, run `opencode pair` in the workspace and forward the shown localhost port
 over SSH; do not expose a public listener. Claude Remote Control runs with

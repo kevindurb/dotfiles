@@ -1,5 +1,18 @@
 #! /usr/bin/env zsh
 
+# Over SSH the forwarded agent must win, and devpod forwards whatever SSH_AUTH_SOCK names.
+if [[ -z "$SSH_CONNECTION" ]]; then
+  for sock in ~/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock \
+    ~/.bitwarden-ssh-agent.sock \
+    ~/.var/app/com.bitwarden.desktop/data/.bitwarden-ssh-agent.sock; do
+    if [[ -S "$sock" ]]; then
+      export SSH_AUTH_SOCK="$sock"
+      break
+    fi
+  done
+  unset sock
+fi
+
 if [[ $- == *i* ]] && [[ -z "$FISH_LAUNCHED" ]]; then
   export FISH_LAUNCHED=1
   exec fish

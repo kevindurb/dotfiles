@@ -6,13 +6,14 @@ AddKeysToAgent yes
 Host work
   HostName ssh.github.com
   Port 443
-  IdentityFile ~/.ssh/work
+  IdentityFile ~/.ssh/work.pub
   IdentitiesOnly yes
-  IdentityAgent none
 
 Host github.com
   HostName ssh.github.com
   Port 443
+  IdentityFile ~/.ssh/id_ed25519.pub
+  IdentitiesOnly yes
 
 Host tablet steamdeck hoth corellia ender3 dev
   User kevindurb

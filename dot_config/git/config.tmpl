@@ -86,9 +86,11 @@
   wtp = worktree prune
 [help]
   autocorrect = prompt
+{{- if not (get . "container" | default false) }}
 [url "git@github.com:"]
   insteadOf = https://github.com/
   insteadOf = ssh://git@github.com/
+{{- end }}
 [include]
   path = ~/.config/git/work-includes
 [safe]
