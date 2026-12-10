@@ -8,6 +8,15 @@ export XDG_CONFIG_HOME="${HOME}/.config"
 export XDG_DATA_HOME="${HOME}/.local/share"
 export XDG_STATE_HOME="${HOME}/.local/state"
 export XDG_CACHE_HOME="${HOME}/.cache"
+export PATH="${HOME}/.local/bin:${PATH}"
+
+if ! command -v chezmoi >/dev/null 2>&1; then
+  if command -v curl >/dev/null 2>&1; then
+    sh -c "$(curl -fsLS get.chezmoi.io)" -- -b "${HOME}/.local/bin"
+  else
+    sh -c "$(wget -qO- get.chezmoi.io)" -- -b "${HOME}/.local/bin"
+  fi
+fi
 
 if [[ "${DEV_AGENT_IMAGE:-0}" == "1" ]]; then
   export CHEZMOI_AGENTS=1
