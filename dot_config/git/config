@@ -46,8 +46,6 @@
   rebase = false
 [init]
   defaultBranch = main
-[core]
-  pager = delta
 [interactive]
   diffFilter = delta --color-only
 [delta]
@@ -88,8 +86,11 @@
   wtp = worktree prune
 [help]
   autocorrect = prompt
-[includeIf "gitdir:~/Development/"]
-  path = ~/Development/.gitconfig
+[url "git@github.com:"]
+  insteadOf = https://github.com/
+  insteadOf = ssh://git@github.com/
+[include]
+  path = ~/.config/git/work-includes
 [safe]
 	directory = /work
 [sendemail]
