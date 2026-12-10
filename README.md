@@ -50,7 +50,11 @@ devpod context set-options \
   -o DOTFILES_SCRIPT=script/setup
 ```
 
-Configure the homelab provider with RWO workspace volumes and no cluster role:
+Configure the homelab provider with RWO workspace volumes and no cluster role.
+Images are public, so pull secrets are disabled; this also avoids the host's
+root-only `/run/containers` auth path during workspace setup. Workspaces must
+reference a prebuilt image: DevPod does not build devcontainers inside
+Kubernetes.
 
 ```sh
 devpod provider add kubernetes
@@ -62,6 +66,7 @@ devpod provider set-options kubernetes \
   -o DISK_SIZE=20Gi \
   -o CREATE_NAMESPACE=true \
   -o WORKSPACE_VOLUME_MOUNT=/workspaces \
+  -o KUBERNETES_PULL_SECRETS_ENABLED=false \
   -o RESOURCES=requests.cpu=500m,requests.memory=1Gi,limits.cpu=4,limits.memory=8Gi
 ```
 
