@@ -8,6 +8,9 @@
 # dropped when the undated model is available; real suffixes on model names
 # (gpt-oss:120b, gemma4:31b) are kept. Duplicate IDs keep the first entry.
 #
+# Output limits are clamped for models where Aperture's catalog advertises more
+# than the gateway accepts (see OUTPUT_CAPS).
+#
 # Never fails: on error it prints the last good catalog, or a minimal fallback.
 
 set -u
@@ -15,6 +18,23 @@ set -u
 ENDPOINT="${APERTURE_MODELS_URL:-https://ai.beaver-cloud.ts.net/v1/models}"
 CACHE="${XDG_CACHE_HOME:-${HOME}/.cache}/opencode/aperture-models.json"
 TTL="${APERTURE_MODELS_TTL:-21600}"
+
+# Aperture's catalog overstates some output limits: /v1/models reports
+# inkling-2-small as 262144, but the gateway rejects max_tokens above 131072.
+# Clamp to the real maximum so OpenCode never asks for too much. Remove an
+# entry once the catalog matches what the gateway enforces.
+OUTPUT_CAPS='{ "inkling-2-small": 131072 }'
+
+cap_catalog() {
+	if command -v jq >/dev/null 2>&1; then
+		jq --argjson caps "${OUTPUT_CAPS}" '
+			reduce ($caps | to_entries[]) as $cap (.;
+				if .[$cap.key] then .[$cap.key].limit.output = ([.[$cap.key].limit.output // $cap.value, $cap.value] | min) else . end)
+		'
+	else
+		cat
+	fi
+}
 
 fallback() {
 	cat <<'JSON'
@@ -26,7 +46,7 @@ fallback() {
     },
     "limit": {
       "context": 1048576,
-      "output": 262144
+      "output": 131072
     }
   },
   "deepseek-v4.1-flash": {
@@ -48,7 +68,7 @@ for arg in "$@"; do
 	case "${arg}" in
 	--refresh | -r) refresh=1 ;;
 	--help | -h)
-		sed -n '3,10p' "$0" | sed 's/^# \{0,1\}//'
+		sed -n '3,12p' "$0" | sed 's/^# \{0,1\}//'
 		exit 0
 		;;
 	esac
@@ -60,14 +80,14 @@ mtime_of() {
 
 if [ "${refresh}" -eq 0 ] && [ -s "${CACHE}" ]; then
 	if [ $(($(date +%s) - $(mtime_of "${CACHE}"))) -lt "${TTL}" ]; then
-		cat "${CACHE}"
+		cap_catalog <"${CACHE}"
 		exit 0
 	fi
 fi
 
 reuse_cache() {
 	if [ -s "${CACHE}" ]; then
-		cat "${CACHE}"
+		cap_catalog <"${CACHE}"
 	else
 		fallback
 	fi
@@ -102,6 +122,7 @@ if ! jq -e '
 	reuse_cache
 fi
 
-{ cat "${tmp}.models"; echo; } >"${tmp}.final" || reuse_cache
+cap_catalog <"${tmp}.models" >"${tmp}.final" || reuse_cache
+echo >>"${tmp}.final"
 mv "${tmp}.final" "${CACHE}" || reuse_cache
-cat "${CACHE}"
+cap_catalog <"${CACHE}"
