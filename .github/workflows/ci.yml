@@ -11,12 +11,13 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    env:
-      # No TTY on CI; without this the config template prompts for `work` and dies.
-      CHEZMOI_CONTAINER: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Write chezmoi config
+        run: |
+          mkdir -p "$HOME/.config/chezmoi"
+          printf '[data]\nwork = false\ncontainer = true\nagents = false\n' > "$HOME/.config/chezmoi/chezmoi.toml"
 
       - name: Fetch pinned chezmoi and shellcheck
         run: |
