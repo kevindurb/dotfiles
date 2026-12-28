@@ -5,7 +5,7 @@ Managed with [chezmoi](https://www.chezmoi.io).
 ## Setup
 
 ```sh
-chezmoi init --apply ssh://git@forgejo-ssh.beaver-cloud.ts.net/kevindurb/dotfiles.git
+chezmoi init --apply git@github.com:kevindurb/dotfiles.git
 ```
 
 ## Daily use
